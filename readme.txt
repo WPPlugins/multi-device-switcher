@@ -6,8 +6,8 @@ Link: https://github.com/thingsym/multi-device-switcher
 Tags: switcher, theme, ipad, iphone, android, tablet, mobile, game
 Requires at least: 3.7
 Requires PHP: 5.4
-Tested up to: 4.9
-Stable tag: 1.6.1
+Tested up to: 5.0.3
+Stable tag: 1.6.2
 License: GPL2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -355,6 +355,10 @@ useragent        get or set UserAgent
 For more information about the Multi Device Switcher Command, see `wp help multi-device <SUBCOMMANDS>`.
 
 == Changelog ==
+
+= 1.6.2 =
+* add prefix into hook tag, change tag name from add_header_vary to multi_device_switcher_add_header_vary
+* for php5.3, change called function via hook from anonymous function to public function
 
 = 1.6.1 =
 * add test cases
