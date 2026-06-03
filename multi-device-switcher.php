@@ -3,10 +3,10 @@
  * Plugin Name: Multi Device Switcher
  * Plugin URI:  https://github.com/thingsym/multi-device-switcher
  * Description: This WordPress plugin allows you to set a separate theme for device (Smart Phone, Tablet PC, Mobile Phone, Game and custom).
- * Version:     1.8.0
+ * Version:     1.8.7
  * Author:      thingsym
  * Author URI:  https://www.thingslabo.com/
- * License:     GPL2 or later
+ * License:     GPLv2 or later
  * License URI: http://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: multi-device-switcher
  * Domain Path: /languages/
@@ -26,63 +26,63 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Multi_Device_Switcher {
 
 	/**
-	 * Protected value.
+	 * Public variable.
 	 *
-	 * @access protected
+	 * @access public
 	 *
 	 * @var string $option_group   The group name of option
 	 */
-	protected $option_group = 'multi_device_switcher';
+	public $option_group = 'multi_device_switcher';
 
 	/**
-	 * Protected value.
+	 * Public variable.
 	 *
-	 * @access protected
+	 * @access public
 	 *
 	 * @var string $option_name   The option name
 	 */
-	protected $option_name = 'multi_device_switcher_options';
+	public $option_name = 'multi_device_switcher_options';
 
 	/**
-	 * Protected value.
+	 * Public variable.
 	 *
-	 * @access protected
+	 * @access public
 	 *
 	 * @var string $capability   The types of capability
 	 */
-	protected $capability = 'switch_themes';
+	public $capability = 'switch_themes';
 
 	/**
-	 * Protected value.
+	 * Public variable.
 	 *
-	 * @access protected
+	 * @access public
 	 *
 	 * @var string $cookie_name_multi_device_switcher
 	 */
-	protected $cookie_name_multi_device_switcher = 'multi-device-switcher';
+	public $cookie_name_multi_device_switcher = 'multi-device-switcher';
 
 	/**
-	 * Protected value.
+	 * Public variable.
 	 *
-	 * @access protected
+	 * @access public
 	 *
 	 * @var string $cookie_name_disable_switcher
 	 */
-	protected $cookie_name_disable_switcher = 'disable-switcher';
+	public $cookie_name_disable_switcher = 'disable-switcher';
 
 	/**
-	 * Protected value.
+	 * Public variable.
 	 *
-	 * @access protected
+	 * @access public
 	 *
 	 * @var string $cookie_name_pc_switcher
 	 */
-	protected $cookie_name_pc_switcher = 'pc-switcher';
+	public $cookie_name_pc_switcher = 'pc-switcher';
 
 	/**
-	 * Protected value.
+	 * Public variable.
 	 *
-	 * @access protected
+	 * @access public
 	 *
 	 * @var array $default_options {
 	 *   default options
@@ -103,7 +103,7 @@ class Multi_Device_Switcher {
 	 *
 	 * @since 1.7.0
 	 */
-	protected $default_options = array(
+	public $default_options = array(
 		'pc_switcher'      => 1,
 		'default_css'      => 1,
 		'theme_smartphone' => 'None',
@@ -113,19 +113,28 @@ class Multi_Device_Switcher {
 		'userAgent_smart'  => 'iPhone, iPod, Android.*Mobile, dream, CUPCAKE, Windows Phone, IEMobile.*Touch, webOS, BB10.*Mobile, BlackBerry.*Mobile, Mobile.*Gecko',
 		'userAgent_tablet' => 'iPad, Kindle, Silk, Android(?!.*Mobile), Windows.*Touch, PlayBook, Tablet.*Gecko',
 		'userAgent_mobile' => 'DoCoMo, SoftBank, J-PHONE, Vodafone, KDDI, UP.Browser, WILLCOM, emobile, DDIPOCKET, Windows CE, BlackBerry, Symbian, PalmOS, Huawei, IAC, Nokia',
-		'userAgent_game'   => 'PlayStation Portable, PlayStation Vita, PSP, PS2, PLAYSTATION 3, PlayStation 4, Nitro, Nintendo 3DS, Nintendo Wii, Nintendo WiiU, Xbox',
+		'userAgent_game'   => 'PSP, PS2, PLAYSTATION 3, PlayStation (Portable|Vita|4|5), Nitro, Nintendo (3DS|Wii|WiiU|Switch), Xbox',
 		'disable_path'     => '',
 		'enable_regex'     => 0,
 	);
 
 	/**
-	 * Public value.
+	 * Public variable.
 	 *
 	 * @access public
 	 *
 	 * @var string $device
 	 */
 	public $device = '';
+
+	/**
+	 * Public variable.
+	 *
+	 * @access public
+	 *
+	 * @var array|null $plugin_data
+	 */
+	public $plugin_data = array();
 
 	/**
 	 * Constructor
@@ -135,8 +144,9 @@ class Multi_Device_Switcher {
 	 * @since 1.0.0
 	 */
 	public function __construct() {
-		add_action( 'init', array( $this, 'load_textdomain' ) );
-		add_action( 'init', array( $this, 'init' ) );
+		add_action( 'init', array( $this, 'load_plugin_data' ) );
+		add_action( 'plugins_loaded', array( $this, 'load_textdomain' ) );
+		add_action( 'plugins_loaded', array( $this, 'init' ) );
 
 		if ( ! is_admin() ) {
 			add_filter( 'wp_headers', array( $this, 'add_header_vary' ) );
@@ -146,14 +156,14 @@ class Multi_Device_Switcher {
 
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'admin_menu', array( $this, 'add_option_page' ) );
-		add_action( 'customize_register', array( $this, 'customize_register' ) );
+		add_action( 'customize_register', array( $this, 'customizer' ) );
 		add_action( 'plugins_loaded', array( $this, 'load_file' ) );
 	}
 
 	/**
 	 * Initialize.
 	 *
-	 * Hooks to init
+	 * Hooks to plugins_loaded
 	 *
 	 * @access public
 	 *
@@ -188,6 +198,7 @@ class Multi_Device_Switcher {
 
 		add_action( 'init', array( $this, 'session' ) );
 
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$server_ua  = isset( $_SERVER['HTTP_USER_AGENT'] ) ? $_SERVER['HTTP_USER_AGENT'] : '';
 		$user_agent = $this->get_options_user_agent();
 
@@ -459,19 +470,46 @@ class Multi_Device_Switcher {
 	 * @since 1.0.0
 	 */
 	public function session() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( isset( $_GET['pc-switcher'] ) ) {
-			setcookie( $this->cookie_name_pc_switcher, $_GET['pc-switcher'] ? '1' : '', 0, '/', '', is_ssl(), false );
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			setcookie( $this->cookie_name_pc_switcher, sanitize_text_field( wp_unslash( $_GET['pc-switcher'] ) ) ? '1' : '', 0, '/', '', is_ssl(), false );
 
-			$uri = preg_replace( '/^(.+?)(\?.*)$/', '$1', $_SERVER['REQUEST_URI'] );
+			if ( isset( $_SERVER['REQUEST_URI'] ) ) {
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+				$uri = preg_replace( '/^(.+?)(\?.*)$/', '$1', $_SERVER['REQUEST_URI'] );
+			}
 
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			unset( $_GET['pc-switcher'] );
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			if ( ! empty( $_GET ) ) {
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				$uri = $uri . '?' . http_build_query( $_GET );
 			}
 
-			wp_redirect( esc_url( $uri ) );
+			wp_safe_redirect( esc_url( $uri ) );
 			exit;
 		}
+	}
+
+	/**
+	 * Enqueue styles for default_css
+	 *
+	 * @access public
+	 *
+	 * @return void
+	 *
+	 * @since 1.8.5
+	 */
+	public function enqueue_styles() {
+		wp_enqueue_style(
+			'pc-switcher-options',
+			plugins_url() . '/multi-device-switcher/pc-switcher.css',
+			array(),
+			$this->plugin_data['Version'],
+			'all'
+		);
 	}
 
 	/**
@@ -495,16 +533,15 @@ class Multi_Device_Switcher {
 
 		if ( $pc_switcher && $name && 'None' !== $name ) {
 			if ( $options['default_css'] ) {
-				wp_enqueue_style(
-					'pc-switcher-options',
-					plugins_url() . '/multi-device-switcher/pc-switcher.css',
-					array(),
-					'2013-03-20'
-				);
+				$this->enqueue_styles();
 			}
 
-			$uri  = is_ssl() ? 'https://' : 'http://';
-			$uri .= $_SERVER['HTTP_HOST'];
+			$uri = is_ssl() ? 'https://' : 'http://';
+
+			if ( isset( $_SERVER['HTTP_HOST'] ) ) {
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+				$uri .= $_SERVER['HTTP_HOST'];
+			}
 
 			if ( isset( $_COOKIE[ $this->cookie_name_pc_switcher ] ) ) {
 				$uri .= add_query_arg( 'pc-switcher', 0 );
@@ -571,15 +608,21 @@ class Multi_Device_Switcher {
 		$options      = $this->get_options();
 		$disable_path = preg_split( '/\R/', $options['disable_path'], -1, PREG_SPLIT_NO_EMPTY );
 
+		if ( isset( $_SERVER['REQUEST_URI'] ) ) {
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$request_uri = $_SERVER['REQUEST_URI'];
+		}
+
 		foreach ( (array) $disable_path as $path ) {
 			if ( $options['enable_regex'] ) {
-				if ( preg_match( '/' . $path . '/i', $_SERVER['REQUEST_URI'] ) ) {
+				if ( preg_match( '/' . $path . '/i', $request_uri ) ) {
 					$disable = true;
 					break;
 				}
 			}
+			// phpcs:ignore Universal.ControlStructures.DisallowLonelyIf.Found
 			else {
-				if ( preg_match( '/^' . preg_quote( (string) $path, '/' ) . '$/i', $_SERVER['REQUEST_URI'] ) ) {
+				if ( preg_match( '/^' . preg_quote( (string) $path, '/' ) . '$/i', $request_uri ) ) {
 					$disable = true;
 					break;
 				}
@@ -651,12 +694,13 @@ class Multi_Device_Switcher {
 	 *
 	 * @since 1.0.0
 	 */
-	public function admin_enqueue_scripts( $hook_suffix ) {
+	public function admin_enqueue_scripts() {
 		wp_enqueue_script(
 			'multi-device-switcher-options',
 			plugins_url() . '/multi-device-switcher/multi-device-switcher.js',
 			array( 'jquery', 'jquery-ui-tabs' ),
-			'2011-08-22'
+			$this->plugin_data['Version'],
+			false
 		);
 	}
 
@@ -669,12 +713,13 @@ class Multi_Device_Switcher {
 	 *
 	 * @since 1.0.0
 	 */
-	public function admin_enqueue_styles( $hook_suffix ) {
+	public function admin_enqueue_styles() {
 		wp_enqueue_style(
 			'multi-device-switcher-options',
 			plugins_url() . '/multi-device-switcher/multi-device-switcher.css',
 			array(),
-			'2011-08-22'
+			$this->plugin_data['Version'],
+			'all'
 		);
 	}
 
@@ -777,6 +822,7 @@ class Multi_Device_Switcher {
 
 		return $links;
 	}
+
 	/**
 	 * Set links below a plugin on the Plugins page.
 	 *
@@ -791,12 +837,11 @@ class Multi_Device_Switcher {
 	 *
 	 * @return array $links
 	 *
-	 * @since 1.8.0
+	 * @since 1.8.1
 	 */
 	public function plugin_metadata_links( $links, $file ) {
-
-		if ( $file == plugin_basename( __MULTI_DEVICE_SWITCHER_FILE__ ) ) {
-			$links[] = '<a href="https://github.com/sponsors/thingsym">' . __( 'Become a sponsor (GitHub Sponsors)', 'multi-device-switcher' ) . '</a>';
+		if ( $file === plugin_basename( __MULTI_DEVICE_SWITCHER_FILE__ ) ) {
+			$links[] = '<a href="https://github.com/sponsors/thingsym">' . __( 'Become a sponsor', 'multi-device-switcher' ) . '</a>';
 		}
 
 		return $links;
@@ -861,16 +906,39 @@ class Multi_Device_Switcher {
 	 *
 	 * @access public
 	 *
-	 * @return void
+	 * @return boolean
 	 *
 	 * @since 1.6.0
 	 */
 	public function load_textdomain() {
-		load_plugin_textdomain(
+		return load_plugin_textdomain(
 			'multi-device-switcher',
 			false,
-			dirname( plugin_basename( __MULTI_DEVICE_SWITCHER_FILE__ ) ) . '/languages/'
+			'multi-device-switcher/languages'
 		);
+	}
+
+	/**
+	 * Load plugin data
+	 *
+	 * @access public
+	 *
+	 * @return boolean
+	 *
+	 * @since 1.8.1
+	 */
+	public function load_plugin_data() {
+		if ( ! function_exists( 'get_plugin_data' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		$this->plugin_data = get_plugin_data( __MULTI_DEVICE_SWITCHER_FILE__ );
+
+		if ( ! $this->plugin_data ) {
+			return false;
+		}
+
+		return true;
 	}
 
 	/**
@@ -938,6 +1006,7 @@ class Multi_Device_Switcher {
 			}
 			$html .= '</select>';
 		}
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo $html;
 		?>
 
@@ -970,6 +1039,7 @@ class Multi_Device_Switcher {
 			}
 			$html .= '</select>';
 		}
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo $html;
 		?>
 
@@ -1002,6 +1072,7 @@ class Multi_Device_Switcher {
 			}
 			$html .= '</select>';
 		}
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo $html;
 		?>
 
@@ -1034,6 +1105,7 @@ class Multi_Device_Switcher {
 			}
 			$html .= '</select>';
 		}
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo $html;
 		?>
 
@@ -1079,8 +1151,10 @@ class Multi_Device_Switcher {
 					}
 				}
 				$html .= '</select>';
+				/* translators: confirm: 1: custom switcher name */
 				$html .= ' <span class="submit"><input type="submit" name="multi_device_switcher_options[delete_custom_switcher_' . $custom_switcher_name . ']" value="' . __( 'Delete', 'multi-device-switcher' ) . '" onclick="return confirm(\'' . esc_html( sprintf( __( 'Are you sure you want to delete %1$s ?', 'multi-device-switcher' ), $custom_switcher_name ) ) . '\');" class="button"></span>';
 			}
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo $html;
 			?>
 		</td>
@@ -1266,7 +1340,7 @@ class Multi_Device_Switcher {
 		}
 
 		if ( isset( $input['add_custom_switcher'] ) && ! empty( $input['custom_switcher'] ) && ! isset( $output[ 'custom_switcher_theme_' . $input['custom_switcher'] ] ) ) {
-			if ( ! in_array( $input['custom_switcher'], array( 'smartphone', 'smart', 'tablet', 'mobile', 'game' ) )
+			if ( ! in_array( $input['custom_switcher'], array( 'smartphone', 'smart', 'tablet', 'mobile', 'game' ), true )
 					&& preg_match( '/^[A-Za-z0-9]{1,20}$/', $input['custom_switcher'] ) ) {
 				$output[ 'custom_switcher_theme_' . $input['custom_switcher'] ]     = 'None';
 				$output[ 'custom_switcher_userAgent_' . $input['custom_switcher'] ] = '';
@@ -1302,7 +1376,7 @@ class Multi_Device_Switcher {
 	 *
 	 * @since 1.3.1
 	 */
-	public function customize_register( $wp_customize ) {
+	public function customizer( $wp_customize ) {
 		$options               = $this->get_options();
 		$default_theme_options = $this->default_options;
 		$default_theme         = wp_get_theme()->get( 'Name' );
@@ -1422,7 +1496,7 @@ define( '__MULTI_DEVICE_SWITCHER_FILE__', __FILE__ );
 if ( class_exists( 'Multi_Device_Switcher' ) ) {
 	global $multi_device_switcher;
 	$multi_device_switcher = new Multi_Device_Switcher();
-};
+}
 
 /**
  * Add PC Switcher.

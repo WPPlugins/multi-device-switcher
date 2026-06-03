@@ -4,18 +4,18 @@ Contributors: thingsym
 Link: https://github.com/thingsym/multi-device-switcher
 Donate link: https://github.com/sponsors/thingsym
 Tags: switcher, theme, ipad, iphone, android, tablet, mobile, game
-Stable tag: 1.8.0
-Tested up to: 5.8.0
-Requires at least: 3.7
-Requires PHP: 5.4
-License: GPL2 or later
+Stable tag: 1.8.7
+Tested up to: 7.0
+Requires at least: 5.9
+Requires PHP: 7.4
+License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-This WordPress plugin allows you to set a separate theme for device (Smart Phone, Tablet PC, Mobile Phone, Game and custom).
+Multi Device Switcher plugin allows you to set a separate theme for device (Smart Phone, Tablet PC, Mobile Phone, Game and custom).
 
 == Description ==
 
-This WordPress plugin allows you to set a separate theme for device (Smart Phone, Tablet PC, Mobile Phone, Game and custom).
+Multi Device Switcher plugin allows you to set a separate theme for device (Smart Phone, Tablet PC, Mobile Phone, Game and custom).
 This plugin detects if your site is being viewed by UserAgent, and switches to selected theme.
 The Custom Switcher can add every device.
 
@@ -29,9 +29,12 @@ The Custom Switcher can add every device.
 * Can be using **is_multi_device()** function that detect of the device.
 * **Multi Device Switcher Command** command-line tool (required WP-CLI)
 
-= Test Matrix =
+= Support =
 
-For operation compatibility between PHP version and WordPress version, see below [Github Actions](https://github.com/thingsym/multi-device-switcher/actions).
+If you have any trouble, you can use the forums or report bugs.
+
+* Forum: [https://wordpress.org/support/plugin/multi-device-switcher/](https://wordpress.org/support/plugin/multi-device-switcher/)
+* Issues: [https://github.com/thingsym/multi-device-switcher/issues](https://github.com/thingsym/multi-device-switcher/issues)
 
 = Contribution =
 
@@ -39,12 +42,47 @@ Small patches and bug reports can be submitted a issue tracker in Github. Forkin
 
 Translating a plugin takes a lot of time, effort, and patience. I really appreciate the hard work from these contributors.
 
-If you have created or updated your own language pack, you can send gettext PO and MO files to author. I can bundle it into Multi Device Switcher.
+If you have created or updated your own language pack, you can send gettext PO and MO files to author. I can bundle it into plugin.
 
-* [multi-device-switcher - GitHub](https://github.com/thingsym/multi-device-switcher)
-* [Multi Device Switcher - WordPress Plugin](https://wordpress.org/plugins/multi-device-switcher/)
+* [VCS - GitHub](https://github.com/thingsym/multi-device-switcher)
+* [Homepage - WordPress Plugin](https://wordpress.org/plugins/multi-device-switcher/)
 * [Translate Multi Device Switcher into your language.](https://translate.wordpress.org/projects/wp-plugins/multi-device-switcher)
-* [Developer Blog (Japanese) - http://blog.thingslabo.com/ ](https://blog.thingslabo.com/archives/category/multi_device_switcher)
+
+You can also contribute by answering issues on the forums.
+
+* Forum: [https://wordpress.org/support/plugin/multi-device-switcher/](https://wordpress.org/support/plugin/multi-device-switcher/)
+* Issues: [https://github.com/thingsym/multi-device-switcher/issues](https://github.com/thingsym/multi-device-switcher/issues)
+
+= Patches and Bug Fixes =
+
+Forking on Github is another good way. You can send a pull request.
+
+1. Fork [Multi Device Switcher](https://github.com/thingsym/multi-device-switcher) from GitHub repository
+2. Create a feature branch: git checkout -b my-new-feature
+3. Commit your changes: git commit -am 'Add some feature'
+4. Push to the branch: git push origin my-new-feature
+5. Create new Pull Request
+
+= Contribute guidlines =
+
+If you would like to contribute, here are some notes and guidlines.
+
+* All development happens on the **develop** branch, so it is always the most up-to-date
+* The **master** branch only contains tagged releases
+* If you are going to be submitting a pull request, please submit your pull request to the **develop** branch
+* See about [forking](https://help.github.com/articles/fork-a-repo/) and [pull requests](https://help.github.com/articles/using-pull-requests/)
+
+= Test Matrix =
+
+For operation compatibility between PHP version and WordPress version, see below [Github Actions](https://github.com/thingsym/multi-device-switcher/actions).
+
+= Known bugs =
+
+WordPress Core version 6.4 - 6.4.1
+
+* Theme doesn't switch properly
+* Bug report: https://core.trac.wordpress.org/ticket/59847
+* It seems to have been caused by a change (breaking change) at https://core.trac.wordpress.org/changeset/56635. The bug is fixed in https://core.trac.wordpress.org/changeset/57129 (fixed in WordPress 6.4.2)
 
 == Screenshots ==
 
@@ -365,6 +403,85 @@ For more information about the Multi Device Switcher Command, see `wp help multi
 
 == Changelog ==
 
+= 1.8.7 =
+* tested up to 7.0
+* change requires at least to wordpress 5.9
+* change requires to PHP 7.4
+* improve code with phpcs
+* fix test case
+* update github workflows
+* update phpunit v9 and wpcs v3
+* update composer dependencies
+* update wp-tests script
+
+= 1.8.6 =
+* update japanese translation
+* update pot
+* fix relative path in the argument of load_plugin_textdomain function
+* the "_doing_it_wrong" warning, which has appeared in WordPress 6.7 and later[#15]
+* update github workflows
+* add Known bugs section to document
+* add phpunit-legacy job
+* ci support php 8.0 later
+
+= 1.8.5 =
+* add phpcs job to ci
+* add healthcheck to database container
+* add bats test to ci
+* fix bats test case
+* add test case
+* fix phpcs.ruleset.xml
+* add enqueue_styles method
+* imporve code with phpcs
+* fix composer scripts
+* update github actions
+
+= 1.8.4 =
+* tested up to 6.1.0
+* update japanese translation
+* update pot
+* fix composer.json
+* add test case
+* update useragent
+* fix load_textdomain method for testability
+* add msgmerge to composer scripts
+* add support section and enhance contribution section
+* fix license
+
+= 1.8.3 =
+* update japanese translation
+* update pot
+* add composer script
+* change makepot from php script to wp cli
+* change plugin initialization to plugins_loaded hook
+* replace assert from assertEquals to assertSame
+
+= 1.8.2 =
+* change requires at least to wordpress 4.9
+* change requires to PHP 5.6
+* add test case
+* set the initial value an empty array
+* add hook_suffix argument
+
+= 1.8.1 =
+* update japanese translation
+* update pot
+* imporve code with phpcs
+* update wordpress-test-matrix
+* fix test case
+* fix plugin_metadata_links method
+* add load_plugin_data method
+* rename variable from options to option_name
+* add test case for customizer
+* rename method name
+* update composer dependencies
+* change from protected variable to public variable for unit test
+* add timeout-minutes to workflows
+* add phpunit-polyfills
+* update install-wp-tests.sh
+* tested up to 5.8.0
+* fix .editorconfig
+
 = 1.8.0 =
 * add PHPDoc
 * update japanese translation
@@ -520,6 +637,14 @@ For more information about the Multi Device Switcher Command, see `wp help multi
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.8.7 =
+* Requires at least version 5.9 of the WordPress
+* Requires PHP version 7.4
+
+= 1.8.2 =
+* Requires at least version 4.9 of the WordPress
+* Requires PHP version 5.6
 
 = 1.6.0 =
 * Requires at least version 3.7 of the WordPress
